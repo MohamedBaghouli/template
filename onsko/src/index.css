@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hide system cursor globally — replaced by custom flower cursor */
+body {
+  cursor: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FAF8F4;
+}
+
+/* Ensure all interactive elements also hide cursor */
+a, button, input, textarea, select {
+  cursor: none;
+}
+
+/* ─── Custom animated spinning cursor ─── */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 50px;
+  height: 50px;
+  pointer-events: none;
+  z-index: 9999;
+  /* Position driven by --x / --y CSS vars set from JS */
+  transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%));
+  animation: cursor-spin 6s linear infinite;
+  will-change: transform;
+  transition: opacity 0.15s ease;
+}
+
+.custom-cursor svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Color transitions on the SVG fills */
+.custom-cursor svg path,
+.custom-cursor svg circle {
+  transition: fill 0.3s ease;
+}
+
+@keyframes cursor-spin {
+  from {
+    transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%)) rotate(0deg);
+  }
+  to {
+    transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%)) rotate(360deg);
+  }
+}

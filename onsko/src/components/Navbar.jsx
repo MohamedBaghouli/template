@@ -1,13 +1,42 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const lastScrollY = useRef(0)
+  const ticking = useRef(false)
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (ticking.current) return
+      ticking.current = true
+      requestAnimationFrame(() => {
+        const y = window.scrollY
+        // Only hide after scrolling past the navbar height (~64px)
+        if (y > 64) {
+          setHidden(y > lastScrollY.current) // scrolling down → hide
+        } else {
+          setHidden(false)
+        }
+        lastScrollY.current = y
+        ticking.current = false
+      })
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const links = ['Home', 'Shop', 'About', 'Blog']
 
   return (
-    <nav className="sticky top-0 z-50 bg-offwhite/95 backdrop-blur-sm border-b border-terracotta/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+    <div
+      className={`fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pt-3 transition-transform duration-300 ease-in-out ${
+        hidden ? '-translate-y-full' : 'translate-y-0'
+      }`}
+    >
+    <nav className="max-w-7xl mx-auto bg-offwhite/95 backdrop-blur-sm rounded-full shadow-lg border border-terracotta/10">
+      <div className="px-6 sm:px-8 flex items-center justify-between h-14">
         {/* Logo */}
         <a href="#" className="font-display text-2xl font-bold text-terracotta lowercase tracking-tight">
           onsko
@@ -76,7 +105,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden bg-offwhite border-t border-terracotta/10 px-4 pb-4">
+        <div className="md:hidden bg-offwhite/95 backdrop-blur-sm px-6 pb-4 rounded-b-3xl">
           <ul className="flex flex-col gap-3 pt-3">
             {links.map((link) => (
               <li key={link}>
@@ -96,5 +125,6 @@ export default function Navbar() {
         </div>
       )}
     </nav>
+    </div>
   )
 }

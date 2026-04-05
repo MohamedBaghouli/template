@@ -15,6 +15,8 @@ export default function App() {
       <CustomCursor />
       <AnnouncementBar />
       <Navbar />
+      {/* Spacer for fixed floating navbar */}
+      <div className="h-20" />
       <main>
         <HeroSection />
         {/* ProductGrid is inside a tall wrapper so sticky has scroll room.
